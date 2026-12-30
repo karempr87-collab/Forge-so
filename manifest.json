@@ -1,0 +1,75 @@
+{
+  "id": "/",
+  "name": "Forge",
+  "short_name": "Forge",
+  "description": "متجر Forge لتحميل تطبيقات أندرويد مجانية.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0f0f12",
+  "background_color": "#0f0f12",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/assets/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "البحث",
+      "short_name": "البحث",
+      "description": "ابحث عن تطبيق في Forge",
+      "url": "/?focus=search",
+      "icons": [
+        {
+          "src": "/assets/shortcut-search.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "الألعاب",
+      "short_name": "الألعاب",
+      "description": "تصفح تطبيقات الألعاب",
+      "url": "/?category=games",
+      "icons": [
+        {
+          "src": "/assets/shortcut-games.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "الأكثر تحميلًا",
+      "short_name": "الأكثر تحميلًا",
+      "description": "انتقل إلى التطبيقات الأكثر تحميلًا",
+      "url": "/?section=popular",
+      "icons": [
+        {
+          "src": "/assets/shortcut-popular.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}

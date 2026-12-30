@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // مهم جداً: مشروع chatka-c1bc6 فيه تطبيق تاني شغال (chatka).
+    // متمسحش قواعد chatka الموجودة في Firebase Console!
+    // انسخ الجزء اللي بين (بداية قواعد Forge) و (نهاية قواعد Forge)
+    // والصقه جوه: match /databases/{database}/documents { ... }
+    //
+    // تنبيه: لو عندك بالفعل match /users/{uid} لتطبيق chatka،
+    // متكررهاش ومتشيلش القديمة عشان متكسرش chatka.
+    // =========================================================================
+
+    // ---------- بداية قواعد Forge ----------
+
+    // ====== غيّر الإيميل ده لإيميلك (نفس اللي في admin.html و index.html) ======
+    // لو هتدخل بالموبايل، غيّر PHONE_NOT_SET لرقمك مثلاً +201012345678
+    function isAdmin() {
+      return request.auth != null && (
+        (request.auth.token.get('email', '') == 'karempr86@gmail.com'
+          && request.auth.token.get('email_verified', false) == true)
+        || request.auth.token.get('phone_number', '') == 'PHONE_NOT_SET'
+      );
+    }
+
+    function validCategory(c) {
+      return c in ['tools', 'games', 'education', 'entertainment', 'productivity'];
+    }
+
+    function validApp() {
+      let d = request.resource.data;
+      return d.hidden is bool
+        && d.nameAr is string
+        && d.status in ['available', 'dev']
+        && (d.downloadUrl == '' || d.downloadUrl.matches('https://.*'));
+    }
+
+    function validUser() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['displayName', 'photoURL', 'favorites', 'createdAt', 'updatedAt'])
+        && d.displayName is string
+        && d.displayName.size() >= 1
+        && d.displayName.size() <= 40
+        && d.photoURL is string
+        && (d.photoURL == '' || d.photoURL.matches('https://.*'))
+        && (!('favorites' in d) || (d.favorites is list && d.favorites.size() <= 200));
+    }
+
+    function validUserFavoritesUpdate() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['favorites'])
+        && d.favorites is list
+        && d.favorites.size() <= 200;
+    }
+
+    function validDownload() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['appId', 'version', 'downloadedAt'])
+        && d.appId is string
+        && d.version is string
+        && d.version.size() <= 40;
+    }
+
+    function validSubmission() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'publisherName', 'status', 'nameAr', 'nameEn', 'shortAr', 'shortEn', 'descAr', 'descEn', 'category', 'version', 'size', 'downloadUrl', 'icon', 'images', 'createdAt'])
+        && d.uid == request.auth.uid
+        && d.status == 'pending'
+        && d.publisherName is string && d.publisherName.size() >= 1 && d.publisherName.size() <= 40
+        && d.nameAr is string && d.nameAr.size() >= 1 && d.nameAr.size() <= 80
+        && d.shortAr is string && d.shortAr.size() >= 1 && d.shortAr.size() <= 200
+        && validCategory(d.category)
+        && d.version is string && d.version.size() <= 30
+        && d.downloadUrl is string && d.downloadUrl.matches('https://.*')
+        && d.icon is string && (d.icon == '' || d.icon.matches('https://.*'))
+        && d.images is list && d.images.size() <= 8
+        && d.createdAt == request.time;
+    }
+
+    function validRating() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'value', 'updatedAt'])
+        && d.uid == request.auth.uid
+        && d.value is int
+        && d.value >= 1
+        && d.value <= 5;
+    }
+
+    function validRatingUpdate(appId) {
+      let d = request.resource.data;
+      let ratingPath = /databases/$(database)/documents/apps/$(appId)/ratings/$(request.auth.uid);
+      let oldCount = resource.data.get('ratingCount', 0);
+      let oldSum = resource.data.get('ratingSum', 0);
+      let newCount = d.ratingCount;
+      let newSum = d.ratingSum;
+      let newAvg = d.ratingAvg;
+      return request.auth != null
+        && (resource.data.hidden == false || isAdmin())
+        && d.diff(resource.data).affectedKeys().hasOnly(['ratingAvg', 'ratingCount', 'ratingSum'])
+        && newCount is int && newCount >= 0
+        && newSum is int && newSum >= 0
+        && newAvg is number && newAvg >= 0 && newAvg <= 5
+        && (
+          (!exists(ratingPath) && existsAfter(ratingPath)
+            && newCount == oldCount + 1
+            && newSum == oldSum + getAfter(ratingPath).data.value)
+          || (exists(ratingPath) && existsAfter(ratingPath)
+            && newCount == oldCount
+            && newSum == oldSum - get(ratingPath).data.value + getAfter(ratingPath).data.value)
+          || (exists(ratingPath) && !existsAfter(ratingPath)
+            && newCount == oldCount - 1
+            && newSum == oldSum - get(ratingPath).data.value)
+        )
+        && (
+          (newCount == 0 && newAvg == 0)
+          || (newCount > 0 && math.abs(float(newAvg) - (float(newSum) / float(newCount))) <= 0.06)
+        );
+    }
+
+    function validComment(appId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'text', 'parentId', 'authorName', 'authorPhoto', 'createdAt'])
+        && d.uid == request.auth.uid
+        && d.text is string
+        && d.text.size() >= 1
+        && d.text.size() <= 500
+        && d.authorName is string
+        && d.authorName.size() <= 60
+        && d.authorPhoto is string
+        && (d.authorPhoto == '' || d.authorPhoto.matches('https://.*'))
+        && d.createdAt == request.time
+        && (get(/databases/$(database)/documents/apps/$(appId)).data.hidden == false || isAdmin())
+        // الردود مستوى واحد فقط: parentId لازم يشير لتعليق أصلي (parentId == null)
+        && (d.parentId == null || (
+          d.parentId is string
+          && exists(/databases/$(database)/documents/apps/$(appId)/comments/$(d.parentId))
+          && get(/databases/$(database)/documents/apps/$(appId)/comments/$(d.parentId)).data.parentId == null
+        ));
+    }
+
+    // بروفايلات المستخدمين + المفضلة + سجل التحميلات
+    match /users/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid && validUser();
+      allow update: if request.auth != null && request.auth.uid == uid && (validUser() || validUserFavoritesUpdate());
+      allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+
+      // سجل تحميلات المستخدم (خاص بصاحب الحساب والأدمن فقط)
+      match /downloads/{appId} {
+        allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+        allow create, update: if request.auth != null && request.auth.uid == uid && validDownload();
+        allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      }
+    }
+
+    // طلبات نشر التطبيقات من المستخدمين (بموافقة الأدمن)
+    match /submissions/{subId} {
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if request.auth != null && validSubmission();
+      allow update: if isAdmin() && request.resource.data.status in ['pending', 'approved', 'rejected'];
+      allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid && resource.data.status == 'pending');
+    }
+
+    // البرامج + التقييمات + التعليقات
+    match /apps/{appId} {
+      allow read: if resource.data.hidden == false || isAdmin();
+      allow create: if isAdmin() && validApp();
+      allow update: if (isAdmin() && validApp()) || validRatingUpdate(appId);
+      allow delete: if isAdmin();
+
+      // التقييم: مستند واحد لكل مستخدم داخل كل برنامج (ID = uid)
+      match /ratings/{uid} {
+        allow read: if true;
+        allow create, update: if request.auth != null && request.auth.uid == uid && validRating();
+        allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      }
+
+      // التعليقات والردود: القراءة للكل، الإضافة للمسجل، المسح لصاحبه أو الأدمن
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.auth != null && validComment(appId);
+        allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      }
+    }
+
+    // عدادات التحميل العامة: قراءة مفتوحة، والزيادة بمقدار واحد فقط لكل طلب.
+    match /downloads/{productId} {
+      allow read: if true;
+      allow create: if exists(/databases/$(database)/documents/apps/$(productId))
+        && get(/databases/$(database)/documents/apps/$(productId)).data.hidden == false
+        && request.resource.data.keys().hasAll(['count'])
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count is int
+        && request.resource.data.count == 1;
+      allow update: if exists(/databases/$(database)/documents/apps/$(productId))
+        && get(/databases/$(database)/documents/apps/$(productId)).data.hidden == false
+        && request.resource.data.keys().hasAll(['count'])
+        && request.resource.data.keys().hasOnly(['count'])
+        && resource.data.count is int
+        && request.resource.data.count is int
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
+    match /settings/store {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // مفتاح ImgBB لرفع صور البروفايل وصور التطبيقات (مقروء للمستخدمين المسجلين فقط، والكتابة للأدمن فقط)
+    match /settings/upload {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // ---------- نهاية قواعد Forge ----------
+  }
+}

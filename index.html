@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f0f12">
+<title>تحميل تطبيقات أندرويد مجانية | Forge</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="assets/logo-64.png">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300..400,0..1,0&icon_names=account_circle,add,add_circle,apps,arrow_back,bolt,bookmarks,chat_bubble,check_circle,chevron_left,chevron_right,close,code,construction,content_copy,delete,download,drag_indicator,edit,error,favorite,home,info,key,language,link,lock,login,logout,mail,money_off,new_releases,notifications,person,phone_iphone,play_circle,publish,reply,search,send,settings,share,shield,sms,star,storage,update,upload,visibility,visibility_off&display=block">
+<link rel="stylesheet" href="assets/style.css">
+<meta name="description" content="حمّل تطبيقات أندرويد مجانية من Forge. اكتشف أدوات وألعاب وتطبيقات تعليم وترفيه وإنتاجية مع معلومات واضحة وروابط تحميل مباشرة.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="تحميل تطبيقات أندرويد مجانية | Forge">
+<meta property="og:description" content="حمّل تطبيقات أندرويد مجانية من Forge مع معلومات واضحة وروابط تحميل مباشرة.">
+<meta property="og:image" content="/assets/logo-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تحميل تطبيقات أندرويد مجانية | Forge">
+<meta name="twitter:description" content="حمّل تطبيقات أندرويد مجانية من Forge مع معلومات واضحة وروابط تحميل مباشرة.">
+<meta name="twitter:image" content="/assets/logo-512.png">
+<script>
+  // حط لينك تيك توك هنا بين علامتي التنصيص
+  window.TIKTOK_URL = "";
+  window.GITHUB_URL = "https://github.com/karempr86-oss";
+  // نفس إيميل الأدمن الموجود في admin.html و firestore.rules (لإظهار زر حذف التعليقات للأدمن داخل المتجر)
+  window.ADMIN_EMAIL = "karempr86@gmail.com";
+  // إيميل التواصل في صفحة "اتصل بنا" (لو سيبته فاضي هيستخدم ADMIN_EMAIL تلقائيًا)
+  window.CONTACT_EMAIL = "karempr86@gmail.com";
+  window.ADMIN_PHONE = "";
+  // حط رقم ناشر AdSense هنا بعد القبول (ca-pub-...).
+  window.ADSENSE_CLIENT = "";
+  // اختياري: لو مش عايز تحفظ مفتاح ImgBB من لوحة التحكم، تقدر تحطه هنا (يفضل حفظه من لوحة التحكم)
+  window.IMGBB_KEY = "";
+  const adsenseClient = typeof window.ADSENSE_CLIENT === "string" ? window.ADSENSE_CLIENT.trim() : "";
+  if (adsenseClient) {
+    const adsenseScript = document.createElement("script");
+    adsenseScript.async = true;
+    adsenseScript.crossOrigin = "anonymous";
+    adsenseScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="
+      + encodeURIComponent(adsenseClient);
+    document.head.append(adsenseScript);
+  }
+</script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="/"><img src="assets/logo-64.png" alt="" width="32" height="32">Forge</a>
+  <label class="search"><span class="ms" aria-hidden="true">search</span><input id="q" type="search" autocomplete="off"></label>
+  <nav class="nav">
+    <a id="navHome" href="/"><span class="ms" aria-hidden="true">home</span><span class="lbl" data-t="home"></span></a>
+    <a id="navApps" href="/#apps"><span class="ms" aria-hidden="true">apps</span><span class="lbl" data-t="apps"></span></a>
+    <button id="lang" type="button"><span class="ms" aria-hidden="true">language</span><span id="langTxt"></span></button>
+    <div class="notif-area" id="notifArea"></div>
+    <div class="auth-area" id="authArea"></div>
+  </nav>
+</div></header>
+<aside id="headerAd" class="ad-slot ad-slot--header" data-ad-placement="header" aria-label="إعلان" hidden><span>إعلان</span></aside>
+<main class="wrap" id="view" aria-live="polite"></main>
+<footer><div class="wrap"><span>Forge</span><span class="row" id="links"></span></div></footer>
+<dialog class="zoom" id="zoom"></dialog>
+<dialog id="authDlg"></dialog>
+<dialog id="ask"></dialog>
+<dialog id="reportDlg"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/assets/pwa.js" defer></script>
+<script type="module" src="assets/store.js"></script>
+</body>
+</html>
