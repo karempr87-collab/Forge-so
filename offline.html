@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f0f12">
+  <title>Forge - بدون اتصال</title>
+  <link rel="icon" type="image/png" href="/assets/logo-64.png">
+  <style>
+    :root{color-scheme:dark;--bg:#0f0f12;--surface:#17171c;--line:#2a2a33;--text:#eceaf2;--muted:#a5a3b0;--accent:#a996dc;--button:#6f5fa8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif;text-align:center}
+    main{width:min(420px,100%);padding:26px 20px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+    img{width:64px;height:64px}
+    h1{margin:12px 0 6px;font-size:22px}
+    p{margin:0 0 18px;color:var(--muted)}
+    button{min-height:44px;padding:9px 18px;border:1px solid var(--button);border-radius:11px;background:var(--button);color:white;font:inherit;font-weight:600;cursor:pointer}
+    button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/assets/logo-64.png" alt="Forge">
+    <h1>مفيش نت، راجع اتصالك</h1>
+    <p>لما يرجع الاتصال، حاول تفتح الصفحة تاني.</p>
+    <button type="button" onclick="location.reload()">إعادة المحاولة</button>
+  </main>
+</body>
+</html>
